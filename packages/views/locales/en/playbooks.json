@@ -1,0 +1,90 @@
+{
+  "page": {
+    "title": "Playbooks",
+    "new_button": "New playbook",
+    "empty_title": "No playbooks yet",
+    "empty_hint": "Create a playbook to define a reusable, staged process for your squads.",
+    "row_menu": "Open menu",
+    "delete_action": "Delete",
+    "table": {
+      "name": "Name",
+      "stages": "Stages",
+      "roles": "Roles",
+      "created": "Created"
+    }
+  },
+  "delete_dialog": {
+    "title": "Delete playbook",
+    "description": "Delete \"{{name}}\"? This removes its roles and stages and cannot be undone.",
+    "cancel": "Cancel",
+    "confirm": "Delete",
+    "deleting": "Deleting…",
+    "success": "Playbook deleted"
+  },
+  "detail": {
+    "not_found": "Playbook not found",
+    "name_placeholder": "Playbook name",
+    "description_label": "Description",
+    "description_placeholder": "What is this playbook for?",
+    "save": "Save",
+    "saved": "Saved",
+    "apply_button": "Apply to issue",
+    "roles": {
+      "title": "Roles",
+      "hint": "Roles this playbook delegates stages to. A squad covers a role with a member whose role matches.",
+      "add_placeholder": "Add a role (e.g. Reviewer)",
+      "add": "Add role",
+      "empty": "No roles yet. Add the roles your stages delegate to.",
+      "delete_aria": "Delete role {{name}}",
+      "delete_confirm": "Delete role \"{{name}}\"? Stages using it will lose their role."
+    },
+    "stages": {
+      "title": "Stages",
+      "hint": "Ordered stages. Applying the playbook creates one issue per stage under the target issue.",
+      "add": "Add stage",
+      "empty": "No stages yet. Add the first stage.",
+      "move_up": "Move up",
+      "move_down": "Move down",
+      "edit": "Edit",
+      "delete": "Delete",
+      "no_role": "No role",
+      "delete_confirm": "Delete stage \"{{name}}\"?"
+    }
+  },
+  "stage_dialog": {
+    "add_title": "Add stage",
+    "edit_title": "Edit stage",
+    "name_label": "Name",
+    "name_placeholder": "Stage name",
+    "instructions_label": "Instructions",
+    "instructions_placeholder": "What should happen in this stage?",
+    "exit_label": "Exit / acceptance criteria",
+    "exit_placeholder": "When is this stage complete?",
+    "role_label": "Delegate to role",
+    "role_none": "No specific role",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving…"
+  },
+  "apply_dialog": {
+    "title": "Apply playbook",
+    "description": "Create one staged issue per stage under a parent issue, delegated to a squad.",
+    "squad_label": "Squad",
+    "squad_placeholder": "Select a squad",
+    "issue_label": "Parent issue",
+    "issue_placeholder": "Search issues…",
+    "missing_roles": "Squad is missing roles: {{roles}}. The leader will pick a suitable agent.",
+    "cancel": "Cancel",
+    "apply": "Apply",
+    "applying": "Applying…",
+    "success": "Playbook applied",
+    "no_squads": "Create a squad first to apply a playbook."
+  },
+  "picker": {
+    "label": "Playbook",
+    "none": "No playbook",
+    "search_placeholder": "Search playbooks…",
+    "squad_only": "Assign to a squad to use a playbook",
+    "missing_roles": "Squad missing: {{roles}}"
+  }
+}

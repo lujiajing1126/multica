@@ -207,5 +207,18 @@
       "error_unknown": "제출하지 못했습니다. 다시 시도하세요.",
       "sub_issue_of": "{{identifier}}의 하위 이슈"
     }
+  },
+  "create_playbook": {
+    "title": "New playbook",
+    "description": "Define a reusable, staged process your squads can run.",
+    "name_label": "Name",
+    "name_placeholder": "e.g. PR Review",
+    "description_label": "Description",
+    "description_placeholder": "What is this playbook for?",
+    "cancel": "Cancel",
+    "submit": "Create",
+    "submitting": "Creating…",
+    "toast_created": "Playbook created",
+    "toast_failed": "Failed to create playbook"
   }
 }

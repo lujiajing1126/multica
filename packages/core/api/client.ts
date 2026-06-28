@@ -115,6 +115,19 @@ import type {
   Squad,
   SquadMember,
   SquadMemberStatusListResponse,
+  Playbook,
+  PlaybookDetail,
+  PlaybookRole,
+  PlaybookStage,
+  CreatePlaybookRequest,
+  UpdatePlaybookRequest,
+  CreatePlaybookRoleRequest,
+  UpdatePlaybookRoleRequest,
+  CreatePlaybookStageRequest,
+  UpdatePlaybookStageRequest,
+  ApplyPlaybookRequest,
+  ApplyPlaybookResponse,
+  RoleCoverageResponse,
   BillingBalance,
   BillingTransactionsPage,
   BillingBatchesPage,
@@ -185,6 +198,16 @@ import {
   SquadSchema,
   SquadListSchema,
   SquadMemberStatusListResponseSchema,
+  PlaybookListSchema,
+  PlaybookDetailSchema,
+  PlaybookRoleSchema,
+  PlaybookStageSchema,
+  RoleCoverageResponseSchema,
+  ApplyPlaybookResponseSchema,
+  EMPTY_PLAYBOOK_LIST,
+  EMPTY_PLAYBOOK_DETAIL,
+  EMPTY_ROLE_COVERAGE,
+  EMPTY_APPLY_PLAYBOOK,
   SubscribersListSchema,
   TimelineEntriesSchema,
   UserSchema,
@@ -2070,6 +2093,88 @@ export class ApiClient {
     return parseWithFallback(raw, SquadMemberStatusListResponseSchema, EMPTY_SQUAD_MEMBER_STATUS_LIST, {
       endpoint: "GET /api/squads/:id/members/status",
     }) as SquadMemberStatusListResponse;
+  }
+
+  // Playbooks
+  async listPlaybooks(): Promise<Playbook[]> {
+    const raw = await this.fetch<unknown>(`/api/playbooks`);
+    return parseWithFallback(raw, PlaybookListSchema, EMPTY_PLAYBOOK_LIST, {
+      endpoint: "GET /api/playbooks",
+    }) as Playbook[];
+  }
+
+  async getPlaybook(id: string): Promise<PlaybookDetail> {
+    const raw = await this.fetch<unknown>(`/api/playbooks/${id}`);
+    return parseWithFallback(raw, PlaybookDetailSchema, EMPTY_PLAYBOOK_DETAIL, {
+      endpoint: "GET /api/playbooks/:id",
+    }) as PlaybookDetail;
+  }
+
+  async createPlaybook(data: CreatePlaybookRequest): Promise<PlaybookDetail> {
+    const raw = await this.fetch<unknown>("/api/playbooks", { method: "POST", body: JSON.stringify(data) });
+    return parseWithFallback(raw, PlaybookDetailSchema, EMPTY_PLAYBOOK_DETAIL, {
+      endpoint: "POST /api/playbooks",
+    }) as PlaybookDetail;
+  }
+
+  async updatePlaybook(id: string, data: UpdatePlaybookRequest): Promise<PlaybookDetail> {
+    const raw = await this.fetch<unknown>(`/api/playbooks/${id}`, { method: "PUT", body: JSON.stringify(data) });
+    return parseWithFallback(raw, PlaybookDetailSchema, EMPTY_PLAYBOOK_DETAIL, {
+      endpoint: "PUT /api/playbooks/:id",
+    }) as PlaybookDetail;
+  }
+
+  async deletePlaybook(id: string): Promise<void> {
+    await this.fetch(`/api/playbooks/${id}`, { method: "DELETE" });
+  }
+
+  async addPlaybookRole(playbookId: string, data: CreatePlaybookRoleRequest): Promise<PlaybookRole> {
+    const raw = await this.fetch<unknown>(`/api/playbooks/${playbookId}/roles`, { method: "POST", body: JSON.stringify(data) });
+    return PlaybookRoleSchema.parse(raw) as PlaybookRole;
+  }
+
+  async updatePlaybookRole(playbookId: string, roleId: string, data: UpdatePlaybookRoleRequest): Promise<PlaybookRole> {
+    const raw = await this.fetch<unknown>(`/api/playbooks/${playbookId}/roles/${roleId}`, { method: "PUT", body: JSON.stringify(data) });
+    return PlaybookRoleSchema.parse(raw) as PlaybookRole;
+  }
+
+  async deletePlaybookRole(playbookId: string, roleId: string): Promise<void> {
+    await this.fetch(`/api/playbooks/${playbookId}/roles/${roleId}`, { method: "DELETE" });
+  }
+
+  async addPlaybookStage(playbookId: string, data: CreatePlaybookStageRequest): Promise<PlaybookStage> {
+    const raw = await this.fetch<unknown>(`/api/playbooks/${playbookId}/stages`, { method: "POST", body: JSON.stringify(data) });
+    return PlaybookStageSchema.parse(raw) as PlaybookStage;
+  }
+
+  async updatePlaybookStage(playbookId: string, stageId: string, data: UpdatePlaybookStageRequest): Promise<PlaybookStage> {
+    const raw = await this.fetch<unknown>(`/api/playbooks/${playbookId}/stages/${stageId}`, { method: "PUT", body: JSON.stringify(data) });
+    return PlaybookStageSchema.parse(raw) as PlaybookStage;
+  }
+
+  async deletePlaybookStage(playbookId: string, stageId: string): Promise<void> {
+    await this.fetch(`/api/playbooks/${playbookId}/stages/${stageId}`, { method: "DELETE" });
+  }
+
+  async reorderPlaybookStages(playbookId: string, stageIds: string[]): Promise<PlaybookDetail> {
+    const raw = await this.fetch<unknown>(`/api/playbooks/${playbookId}/stages/reorder`, { method: "PUT", body: JSON.stringify({ stage_ids: stageIds }) });
+    return parseWithFallback(raw, PlaybookDetailSchema, EMPTY_PLAYBOOK_DETAIL, {
+      endpoint: "PUT /api/playbooks/:id/stages/reorder",
+    }) as PlaybookDetail;
+  }
+
+  async applyPlaybook(playbookId: string, data: ApplyPlaybookRequest): Promise<ApplyPlaybookResponse> {
+    const raw = await this.fetch<unknown>(`/api/playbooks/${playbookId}/apply`, { method: "POST", body: JSON.stringify(data) });
+    return parseWithFallback(raw, ApplyPlaybookResponseSchema, EMPTY_APPLY_PLAYBOOK, {
+      endpoint: "POST /api/playbooks/:id/apply",
+    }) as ApplyPlaybookResponse;
+  }
+
+  async getPlaybookRoleCoverage(playbookId: string, squadId: string): Promise<RoleCoverageResponse> {
+    const raw = await this.fetch<unknown>(`/api/playbooks/${playbookId}/role-coverage?squad_id=${encodeURIComponent(squadId)}`);
+    return parseWithFallback(raw, RoleCoverageResponseSchema, EMPTY_ROLE_COVERAGE, {
+      endpoint: "GET /api/playbooks/:id/role-coverage",
+    }) as RoleCoverageResponse;
   }
 
   // Autopilots

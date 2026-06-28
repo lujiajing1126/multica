@@ -207,5 +207,18 @@
       "error_unknown": "Failed to submit. Try again.",
       "sub_issue_of": "Sub-issue of {{identifier}}"
     }
+  },
+  "create_playbook": {
+    "title": "New playbook",
+    "description": "Define a reusable, staged process your squads can run.",
+    "name_label": "Name",
+    "name_placeholder": "e.g. PR Review",
+    "description_label": "Description",
+    "description_placeholder": "What is this playbook for?",
+    "cancel": "Cancel",
+    "submit": "Create",
+    "submitting": "Creating…",
+    "toast_created": "Playbook created",
+    "toast_failed": "Failed to create playbook"
   }
 }

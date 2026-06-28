@@ -23,6 +23,7 @@ import { SkillsPage } from "@multica/views/skills";
 import { DesktopRuntimesPage } from "./components/desktop-runtimes-page";
 import { DesktopAgentsPage } from "./components/desktop-agents-page";
 import { SquadsPage, SquadDetailPage as SquadDetailPageView } from "@multica/views/squads/components";
+import { PlaybooksPage, PlaybookDetailPage } from "@multica/views/playbooks/components";
 import { InboxPage } from "@multica/views/inbox";
 import { SettingsPage } from "@multica/views/settings";
 import { useT } from "@multica/views/i18n";
@@ -184,6 +185,12 @@ export const appRoutes: RouteObject[] = [
             path: "squads/:id",
             element: <SquadDetailPageView />,
             handle: { title: "Squad" },
+          },
+          { path: "playbooks", element: <PlaybooksPage />, handle: { title: "Playbooks" } },
+          {
+            path: "playbooks/:id",
+            element: <PlaybookDetailPage />,
+            handle: { title: "Playbook" },
           },
           { path: "inbox", element: <InboxPage />, handle: { title: "Inbox" } },
           {

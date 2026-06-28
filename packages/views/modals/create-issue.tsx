@@ -57,6 +57,7 @@ import {
 } from "@multica/core/api";
 import { FileUploadButton } from "@multica/ui/components/common/file-upload-button";
 import { PillButton } from "../common/pill-button";
+import { PlaybookPicker } from "./playbook-picker";
 import { ActorAvatar } from "../common/actor-avatar";
 import { IssuePickerModal } from "./issue-picker-modal";
 import { useT } from "../i18n";
@@ -234,6 +235,8 @@ export function ManualCreatePanel({
   const [stage, setStage] = useState<number | null>(
     typeof data?.stage === "number" ? (data.stage as number) : null,
   );
+  // Playbook to apply on create — only meaningful for a squad assignee.
+  const [playbookId, setPlaybookId] = useState<string | undefined>(draft.playbookId);
   const [parentPickerOpen, setParentPickerOpen] = useState(false);
   // Start date is a low-frequency field — by default it lives in the
   // overflow ⋯ menu. Clicking the menu item flips this open, which both
@@ -296,8 +299,13 @@ export function ManualCreatePanel({
   const updatePriority = (v: IssuePriority) => { setPriority(v); setDraft({ priority: v }); };
   const updateAssignee = (type?: IssueAssigneeType, id?: string) => {
     setAssigneeType(type); setAssigneeId(id);
-    setDraft({ assigneeType: type, assigneeId: id });
+    // A playbook only applies to a squad assignee. Clear the selection when the
+    // assignee changes away from the squad it was picked for.
+    const keepPlaybook = type === "squad";
+    if (!keepPlaybook && playbookId) setPlaybookId(undefined);
+    setDraft({ assigneeType: type, assigneeId: id, playbookId: keepPlaybook ? playbookId : undefined });
   };
+  const updatePlaybook = (id?: string) => { setPlaybookId(id); setDraft({ playbookId: id }); };
   const updateStartDate = (v: string | null) => { setStartDate(v); setDraft({ startDate: v }); };
   const updateDueDate = (v: string | null) => { setDueDate(v); setDraft({ dueDate: v }); };
 
@@ -312,6 +320,7 @@ export function ManualCreatePanel({
     setProjectId(undefined);
     setParentIssueId(undefined);
     setStage(null);
+    setPlaybookId(undefined);
     setChildIssues([]);
     setDraft({
       title: "",
@@ -323,6 +332,7 @@ export function ManualCreatePanel({
       startDate: null,
       dueDate: null,
       attachments: [],
+      playbookId: undefined,
     });
     descEditorRef.current?.clearContent();
     setFormResetKey((key) => key + 1);
@@ -350,6 +360,8 @@ export function ManualCreatePanel({
         // Stage is only meaningful for a sub-issue (relative to its siblings).
         stage: parentIssueId && stage != null ? stage : undefined,
         project_id: projectId,
+        // Playbook only applies when delegating to a squad.
+        playbook_id: assigneeType === "squad" ? playbookId : undefined,
       });
 
       // Link queued children to the new parent. Deferred to after create
@@ -630,6 +642,17 @@ export function ManualCreatePanel({
                 triggerRender={<PillButton />}
                 align="start"
               />
+
+              {/* Playbook — only when delegating to a squad; expands into
+                  staged children on create. */}
+              {assigneeType === "squad" && assigneeId && (
+                <PlaybookPicker
+                  wsId={wsId}
+                  squadId={assigneeId}
+                  value={playbookId}
+                  onChange={updatePlaybook}
+                />
+              )}
 
               {/* Due date */}
               <DueDatePicker

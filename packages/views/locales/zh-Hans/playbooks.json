@@ -1,0 +1,90 @@
+{
+  "page": {
+    "title": "剧本",
+    "new_button": "新建剧本",
+    "empty_title": "还没有剧本",
+    "empty_hint": "创建一个剧本，为你的小队定义可复用的分阶段流程。",
+    "row_menu": "打开菜单",
+    "delete_action": "删除",
+    "table": {
+      "name": "名称",
+      "stages": "阶段",
+      "roles": "角色",
+      "created": "创建时间"
+    }
+  },
+  "delete_dialog": {
+    "title": "删除剧本",
+    "description": "删除“{{name}}”？这会移除它的角色和阶段，且无法撤销。",
+    "cancel": "取消",
+    "confirm": "删除",
+    "deleting": "删除中…",
+    "success": "剧本已删除"
+  },
+  "detail": {
+    "not_found": "未找到剧本",
+    "name_placeholder": "剧本名称",
+    "description_label": "描述",
+    "description_placeholder": "这个剧本用来做什么？",
+    "save": "保存",
+    "saved": "已保存",
+    "apply_button": "应用到 Issue",
+    "roles": {
+      "title": "角色",
+      "hint": "剧本将阶段委派给的角色。小队用角色匹配的成员来满足这些角色。",
+      "add_placeholder": "添加角色（如 审阅者）",
+      "add": "添加角色",
+      "empty": "还没有角色。添加阶段要委派给的角色。",
+      "delete_aria": "删除角色 {{name}}",
+      "delete_confirm": "删除角色“{{name}}”？使用它的阶段将失去该角色。"
+    },
+    "stages": {
+      "title": "阶段",
+      "hint": "有序的阶段。应用剧本会在目标 Issue 下为每个阶段创建一个子 Issue。",
+      "add": "添加阶段",
+      "empty": "还没有阶段。添加第一个阶段。",
+      "move_up": "上移",
+      "move_down": "下移",
+      "edit": "编辑",
+      "delete": "删除",
+      "no_role": "无角色",
+      "delete_confirm": "删除阶段“{{name}}”？"
+    }
+  },
+  "stage_dialog": {
+    "add_title": "添加阶段",
+    "edit_title": "编辑阶段",
+    "name_label": "名称",
+    "name_placeholder": "阶段名称",
+    "instructions_label": "说明",
+    "instructions_placeholder": "这个阶段应该做什么？",
+    "exit_label": "完成 / 验收标准",
+    "exit_placeholder": "这个阶段在什么时候算完成？",
+    "role_label": "委派给角色",
+    "role_none": "不指定角色",
+    "cancel": "取消",
+    "save": "保存",
+    "saving": "保存中…"
+  },
+  "apply_dialog": {
+    "title": "应用剧本",
+    "description": "在父 Issue 下为每个阶段创建一个子 Issue，并委派给一个小队。",
+    "squad_label": "小队",
+    "squad_placeholder": "选择一个小队",
+    "issue_label": "父 Issue",
+    "issue_placeholder": "搜索 Issue…",
+    "missing_roles": "小队缺少角色：{{roles}}。队长会选择合适的智能体。",
+    "cancel": "取消",
+    "apply": "应用",
+    "applying": "应用中…",
+    "success": "剧本已应用",
+    "no_squads": "请先创建一个小队，才能应用剧本。"
+  },
+  "picker": {
+    "label": "剧本",
+    "none": "不使用剧本",
+    "search_placeholder": "搜索剧本…",
+    "squad_only": "分配给小队后才能使用剧本",
+    "missing_roles": "小队缺少：{{roles}}"
+  }
+}

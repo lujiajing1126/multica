@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { api } from "../api";
-import type { Agent, Squad, Workspace } from "../types";
+import type { Agent, Squad, Workspace, Playbook, PlaybookDetail, RoleCoverageResponse } from "../types";
 
 export const workspaceKeys = {
   all: (wsId: string) => ["workspaces", wsId] as const,
@@ -16,6 +16,13 @@ export const workspaceKeys = {
   squadMemberStatus: (wsId: string, squadId: string) =>
     ["workspaces", wsId, "squads", squadId, "members-status"] as const,
   skills: (wsId: string) => ["workspaces", wsId, "skills"] as const,
+  // Playbook detail keys nest under the list key so a broad
+  // `["workspaces", wsId, "playbooks"]` invalidation covers them.
+  playbooks: (wsId: string) => ["workspaces", wsId, "playbooks"] as const,
+  playbookDetail: (wsId: string, id: string) =>
+    ["workspaces", wsId, "playbooks", id] as const,
+  playbookRoleCoverage: (wsId: string, playbookId: string, squadId: string) =>
+    ["workspaces", wsId, "playbooks", playbookId, "role-coverage", squadId] as const,
   assigneeFrequency: (wsId: string) => ["workspaces", wsId, "assignee-frequency"] as const,
 };
 
@@ -68,6 +75,34 @@ export function squadMemberStatusOptions(wsId: string, squadId: string) {
     enabled: !!wsId && !!squadId,
     staleTime: 30 * 1000,
     refetchOnWindowFocus: true,
+  });
+}
+
+export function playbookListOptions(wsId: string) {
+  return queryOptions<Playbook[]>({
+    queryKey: workspaceKeys.playbooks(wsId),
+    queryFn: () => api.listPlaybooks(),
+    enabled: !!wsId,
+  });
+}
+
+export function playbookDetailOptions(wsId: string, id: string) {
+  return queryOptions<PlaybookDetail>({
+    queryKey: workspaceKeys.playbookDetail(wsId, id),
+    queryFn: () => api.getPlaybook(id),
+    enabled: !!wsId && !!id,
+  });
+}
+
+// Role coverage of a squad against a playbook's required roles. Backs the
+// non-blocking "squad is missing role X" warning in the create-issue modal and
+// the apply dialog. Keyed by (playbook, squad) so switching either refetches.
+export function playbookRoleCoverageOptions(wsId: string, playbookId: string, squadId: string) {
+  return queryOptions<RoleCoverageResponse>({
+    queryKey: workspaceKeys.playbookRoleCoverage(wsId, playbookId, squadId),
+    queryFn: () => api.getPlaybookRoleCoverage(playbookId, squadId),
+    enabled: !!wsId && !!playbookId && !!squadId,
+    staleTime: 30 * 1000,
   });
 }
 

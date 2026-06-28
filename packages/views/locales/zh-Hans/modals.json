@@ -207,5 +207,18 @@
       "error_unknown": "提交失败，请重试。",
       "sub_issue_of": "作为 {{identifier}} 的子 issue"
     }
+  },
+  "create_playbook": {
+    "title": "新建剧本",
+    "description": "定义一个可复用的分阶段流程，供你的小队执行。",
+    "name_label": "名称",
+    "name_placeholder": "例如 PR 审阅",
+    "description_label": "描述",
+    "description_placeholder": "这个剧本用来做什么？",
+    "cancel": "取消",
+    "submit": "创建",
+    "submitting": "创建中…",
+    "toast_created": "剧本已创建",
+    "toast_failed": "创建剧本失败"
   }
 }

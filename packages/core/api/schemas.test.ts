@@ -16,6 +16,11 @@ import {
   RuntimeUsageListSchema,
   SquadListSchema,
   SquadSchema,
+  PlaybookListSchema,
+  PlaybookDetailSchema,
+  RoleCoverageResponseSchema,
+  EMPTY_PLAYBOOK_DETAIL,
+  EMPTY_PLAYBOOK_LIST,
   TimelineEntriesSchema,
   UserSchema,
 } from "./schemas";
@@ -275,6 +280,89 @@ describe("UserSchema timezone drift", () => {
       { endpoint: "GET /api/me" },
     );
     expect(parsed).toBe(EMPTY_USER);
+  });
+});
+
+// Playbooks ship from a younger backend than installed desktop builds, so the
+// schemas must tolerate additive fields and default missing optional ones
+// rather than blanking the page.
+describe("Playbook schema drift", () => {
+  const basePlaybook = {
+    id: "pb-1",
+    workspace_id: "ws-1",
+    name: "PR Review",
+    description: "",
+    creator_id: "user-1",
+    created_at: "2026-06-01T00:00:00Z",
+    updated_at: "2026-06-01T00:00:00Z",
+    archived_at: null,
+    stage_count: 2,
+    role_count: 1,
+  };
+
+  it("defaults counts/archived_at when an older backend omits them", () => {
+    const parsed = PlaybookListSchema.parse([
+      {
+        id: "pb-2",
+        workspace_id: "ws-1",
+        name: "Incident",
+        creator_id: "user-1",
+        created_at: "2026-06-01T00:00:00Z",
+        updated_at: "2026-06-01T00:00:00Z",
+      },
+    ]);
+    expect(parsed[0]?.stage_count).toBe(0);
+    expect(parsed[0]?.role_count).toBe(0);
+    expect(parsed[0]?.archived_at).toBeNull();
+  });
+
+  it("tolerates an unknown extra field without dropping the row", () => {
+    const parsed = PlaybookListSchema.parse([
+      { ...basePlaybook, some_future_field: true },
+    ]);
+    expect(parsed).toHaveLength(1);
+    expect(parsed[0]?.name).toBe("PR Review");
+  });
+
+  it("defaults roles/stages and stage role fields on detail", () => {
+    const parsed = PlaybookDetailSchema.parse({
+      ...basePlaybook,
+      stages: [
+        {
+          id: "st-1",
+          playbook_id: "pb-1",
+          position: 1,
+          name: "Implement",
+          // role_id / role_name / instructions / exit_criteria omitted
+          created_at: "2026-06-01T00:00:00Z",
+          updated_at: "2026-06-01T00:00:00Z",
+        },
+      ],
+      // roles omitted entirely
+    });
+    expect(parsed.roles).toEqual([]);
+    expect(parsed.stages[0]?.role_id).toBeNull();
+    expect(parsed.stages[0]?.role_name).toBeNull();
+    expect(parsed.stages[0]?.instructions).toBe("");
+  });
+
+  it("parseWithFallback returns the fallback for a malformed detail body", () => {
+    expect(
+      parseWithFallback(null, PlaybookDetailSchema, EMPTY_PLAYBOOK_DETAIL, {
+        endpoint: "GET /api/playbooks/:id",
+      }),
+    ).toEqual(EMPTY_PLAYBOOK_DETAIL);
+    expect(
+      parseWithFallback("oops", PlaybookListSchema, EMPTY_PLAYBOOK_LIST, {
+        endpoint: "GET /api/playbooks",
+      }),
+    ).toEqual(EMPTY_PLAYBOOK_LIST);
+  });
+
+  it("defaults role-coverage arrays when the backend omits them", () => {
+    const parsed = RoleCoverageResponseSchema.parse({});
+    expect(parsed.required_roles).toEqual([]);
+    expect(parsed.missing_roles).toEqual([]);
   });
 });
 

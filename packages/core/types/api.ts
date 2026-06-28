@@ -17,6 +17,12 @@ export interface CreateIssueRequest {
   start_date?: string;
   due_date?: string;
   attachment_ids?: string[];
+  /**
+   * Applies a playbook to the new issue: it becomes the parent of one staged
+   * child per playbook stage, delegated to the assigned squad. Requires
+   * assignee_type === "squad".
+   */
+  playbook_id?: string;
 }
 
 export interface UpdateIssueRequest {

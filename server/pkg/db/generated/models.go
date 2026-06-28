@@ -646,6 +646,37 @@ type PinnedItem struct {
 	CreatedAt   pgtype.Timestamptz `json:"created_at"`
 }
 
+type Playbook struct {
+	ID          pgtype.UUID        `json:"id"`
+	WorkspaceID pgtype.UUID        `json:"workspace_id"`
+	Name        string             `json:"name"`
+	Description string             `json:"description"`
+	CreatorID   pgtype.UUID        `json:"creator_id"`
+	CreatedAt   pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt   pgtype.Timestamptz `json:"updated_at"`
+	ArchivedAt  pgtype.Timestamptz `json:"archived_at"`
+}
+
+type PlaybookRole struct {
+	ID          pgtype.UUID        `json:"id"`
+	PlaybookID  pgtype.UUID        `json:"playbook_id"`
+	Name        string             `json:"name"`
+	Description string             `json:"description"`
+	CreatedAt   pgtype.Timestamptz `json:"created_at"`
+}
+
+type PlaybookStage struct {
+	ID           pgtype.UUID        `json:"id"`
+	PlaybookID   pgtype.UUID        `json:"playbook_id"`
+	Position     int32              `json:"position"`
+	Name         string             `json:"name"`
+	Instructions string             `json:"instructions"`
+	ExitCriteria string             `json:"exit_criteria"`
+	RoleID       pgtype.UUID        `json:"role_id"`
+	CreatedAt    pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt    pgtype.Timestamptz `json:"updated_at"`
+}
+
 type Project struct {
 	ID          pgtype.UUID        `json:"id"`
 	WorkspaceID pgtype.UUID        `json:"workspace_id"`

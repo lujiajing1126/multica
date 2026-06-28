@@ -21,6 +21,8 @@ import type {
   SearchIssuesResponse,
   SearchProjectsResponse,
   Squad,
+  Playbook,
+  PlaybookDetail,
   TimelineEntry,
   User,
   WebhookDelivery,
@@ -720,6 +722,83 @@ export const SquadMemberStatusListResponseSchema = z.object({
 }).loose();
 
 export const EMPTY_SQUAD_MEMBER_STATUS_LIST = { members: [] };
+
+// ---------------------------------------------------------------------------
+// Playbooks — workspace-level reusable ordered-stage definitions. Schemas are
+// lenient (.loose()) so additive backend fields never white-screen the page.
+
+export const PlaybookSchema = z.object({
+  id: z.string(),
+  workspace_id: z.string(),
+  name: z.string(),
+  description: z.string().default(""),
+  creator_id: z.string(),
+  created_at: z.string(),
+  updated_at: z.string(),
+  archived_at: z.string().nullable().optional().transform((v) => v ?? null),
+  stage_count: z.number().default(0),
+  role_count: z.number().default(0),
+}).loose();
+
+export const PlaybookRoleSchema = z.object({
+  id: z.string(),
+  playbook_id: z.string(),
+  name: z.string(),
+  description: z.string().default(""),
+  created_at: z.string(),
+}).loose();
+
+export const PlaybookStageSchema = z.object({
+  id: z.string(),
+  playbook_id: z.string(),
+  position: z.number().default(1),
+  name: z.string(),
+  instructions: z.string().default(""),
+  exit_criteria: z.string().default(""),
+  role_id: z.string().nullable().optional().transform((v) => v ?? null),
+  role_name: z.string().nullable().optional().transform((v) => v ?? null),
+  created_at: z.string(),
+  updated_at: z.string(),
+}).loose();
+
+export const PlaybookDetailSchema = PlaybookSchema.extend({
+  roles: z.array(PlaybookRoleSchema).default([]),
+  stages: z.array(PlaybookStageSchema).default([]),
+}).loose();
+
+export const PlaybookListSchema = z.array(PlaybookSchema);
+export const EMPTY_PLAYBOOK_LIST: Playbook[] = [];
+export const EMPTY_PLAYBOOK: Playbook = {
+  id: "",
+  workspace_id: "",
+  name: "",
+  description: "",
+  creator_id: "",
+  created_at: "",
+  updated_at: "",
+  archived_at: null,
+  stage_count: 0,
+  role_count: 0,
+};
+export const EMPTY_PLAYBOOK_DETAIL: PlaybookDetail = {
+  ...EMPTY_PLAYBOOK,
+  roles: [],
+  stages: [],
+};
+
+export const RoleCoverageResponseSchema = z.object({
+  required_roles: z.array(z.string()).default([]),
+  missing_roles: z.array(z.string()).default([]),
+}).loose();
+
+export const EMPTY_ROLE_COVERAGE = { required_roles: [], missing_roles: [] };
+
+export const ApplyPlaybookResponseSchema = z.object({
+  issues: z.array(z.unknown()).default([]),
+  missing_roles: z.array(z.string()).default([]),
+}).loose();
+
+export const EMPTY_APPLY_PLAYBOOK = { issues: [], missing_roles: [] };
 
 // ---------------------------------------------------------------------------
 // Structured error body — POST /api/workspaces/:wsId/issues 409 conflict.

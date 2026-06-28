@@ -65,6 +65,7 @@ const (
 	SourceManual     = "manual"
 	SourceChat       = "chat"
 	SourceAutopilot  = "autopilot"
+	SourcePlaybook   = "playbook"
 	SourceAPI        = "api"
 )
 

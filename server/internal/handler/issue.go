@@ -2069,6 +2069,11 @@ type CreateIssueRequest struct {
 	OriginID   *string `json:"origin_id,omitempty"`
 
 	AllowDuplicate bool `json:"allow_duplicate,omitempty"`
+
+	// PlaybookID, when set, applies a playbook to the freshly-created issue:
+	// the issue becomes the parent of one staged child per playbook stage,
+	// delegated to the assigned squad. Requires assignee_type == "squad".
+	PlaybookID *string `json:"playbook_id,omitempty"`
 }
 
 func duplicateIssueMessage(issue IssueResponse) string {
@@ -2134,6 +2139,33 @@ func (h *Handler) CreateIssue(w http.ResponseWriter, r *http.Request) {
 	if status, msg := h.validateAssigneePair(r.Context(), r, workspaceID, assigneeType, assigneeID); status != 0 {
 		writeError(w, status, msg)
 		return
+	}
+
+	// Optional playbook application. Validated up front (before the create) so a
+	// bad combination returns 400 without leaving a childless parent behind.
+	var playbookToApply *db.Playbook
+	var applySquad db.Squad
+	if req.PlaybookID != nil && *req.PlaybookID != "" {
+		if !assigneeType.Valid || assigneeType.String != "squad" {
+			writeError(w, http.StatusBadRequest, "playbook can only be applied when the issue is assigned to a squad")
+			return
+		}
+		pbUUID, ok := parseUUIDOrBadRequest(w, *req.PlaybookID, "playbook_id")
+		if !ok {
+			return
+		}
+		pb, err := h.Queries.GetPlaybookInWorkspace(r.Context(), db.GetPlaybookInWorkspaceParams{ID: pbUUID, WorkspaceID: wsUUID})
+		if err != nil {
+			writeError(w, http.StatusBadRequest, "playbook not found in this workspace")
+			return
+		}
+		sq, err := h.Queries.GetSquadInWorkspace(r.Context(), db.GetSquadInWorkspaceParams{ID: assigneeID, WorkspaceID: wsUUID})
+		if err != nil {
+			writeError(w, http.StatusBadRequest, "squad not found in this workspace")
+			return
+		}
+		playbookToApply = &pb
+		applySquad = sq
 	}
 
 	var parentIssueID pgtype.UUID
@@ -2293,6 +2325,16 @@ func (h *Handler) CreateIssue(w http.ResponseWriter, r *http.Request) {
 
 	issue := res.Issue
 	slog.Info("issue created", append(logger.RequestAttrs(r), "issue_id", uuidToString(issue.ID), "title", issue.Title, "status", issue.Status, "workspace_id", workspaceID)...)
+
+	// Apply the playbook as a side effect once the parent exists. Per-stage
+	// failures are logged but do not fail the parent create (mirrors the
+	// best-effort sub-issue link path); role gaps are non-blocking — the modal
+	// already warned and the squad leader resolves them at runtime.
+	if playbookToApply != nil {
+		if _, _, applyErr := h.applyPlaybookStages(r.Context(), *playbookToApply, issue, applySquad, creatorType, actualCreatorID); applyErr != nil {
+			slog.Warn("apply playbook on issue create failed", append(logger.RequestAttrs(r), "error", applyErr, "playbook_id", uuidToString(playbookToApply.ID), "issue_id", uuidToString(issue.ID))...)
+		}
+	}
 
 	resp := issueToResponse(issue, prefix)
 	resp.Attachments = buildAttachmentResponses(res.Attachments)

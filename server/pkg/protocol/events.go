@@ -112,6 +112,11 @@ const (
 	EventSquadUpdated = "squad:updated"
 	EventSquadDeleted = "squad:deleted"
 
+	// Playbook events
+	EventPlaybookCreated = "playbook:created"
+	EventPlaybookUpdated = "playbook:updated"
+	EventPlaybookDeleted = "playbook:deleted"
+
 	// Daemon events
 	EventDaemonHeartbeat              = "daemon:heartbeat"
 	EventDaemonHeartbeatAck           = "daemon:heartbeat_ack"

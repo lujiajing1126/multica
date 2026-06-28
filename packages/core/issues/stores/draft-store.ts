@@ -14,6 +14,9 @@ interface IssueDraft {
   startDate: string | null;
   dueDate: string | null;
   attachments: Attachment[];
+  // Optional playbook to apply on create. Only meaningful when assigneeType is
+  // "squad"; cleared when the assignee changes away from that squad.
+  playbookId?: string;
 }
 
 const EMPTY_DRAFT: IssueDraft = {
@@ -26,6 +29,7 @@ const EMPTY_DRAFT: IssueDraft = {
   startDate: null,
   dueDate: null,
   attachments: [],
+  playbookId: undefined,
 };
 
 interface IssueDraftStore {

@@ -63,6 +63,9 @@ export type WSEventType =
   | "squad:created"
   | "squad:updated"
   | "squad:deleted"
+  | "playbook:created"
+  | "playbook:updated"
+  | "playbook:deleted"
   | "label:created"
   | "label:updated"
   | "label:deleted"
@@ -464,6 +467,9 @@ export interface WSEventPayloadMap {
   "squad:created": unknown;
   "squad:updated": unknown;
   "squad:deleted": unknown;
+  "playbook:created": unknown;
+  "playbook:updated": unknown;
+  "playbook:deleted": unknown;
   "label:created": unknown;
   "label:updated": unknown;
   "label:deleted": unknown;

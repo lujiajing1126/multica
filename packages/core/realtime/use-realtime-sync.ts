@@ -434,6 +434,13 @@ export function useRealtimeSync(
         const wsId = getCurrentWsId();
         if (wsId) qc.invalidateQueries({ queryKey: workspaceKeys.skills(wsId) });
       },
+      playbook: () => {
+        // playbook:created/updated/deleted — invalidating the list key also
+        // covers each playbook's detail and role-coverage queries, which nest
+        // under it.
+        const wsId = getCurrentWsId();
+        if (wsId) qc.invalidateQueries({ queryKey: workspaceKeys.playbooks(wsId) });
+      },
       project: () => {
         const wsId = getCurrentWsId();
         if (wsId) qc.invalidateQueries({ queryKey: projectKeys.all(wsId) });

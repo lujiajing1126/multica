@@ -8,6 +8,7 @@ type ModalType =
   | "quick-create-issue"
   | "create-project"
   | "create-squad"
+  | "create-playbook"
   | "feedback"
   | "issue-set-parent"
   | "issue-add-child"

@@ -205,5 +205,18 @@
       "error_unknown": "送信できませんでした。再試行してください。",
       "sub_issue_of": "{{identifier}} のサブイシュー"
     }
+  },
+  "create_playbook": {
+    "title": "New playbook",
+    "description": "Define a reusable, staged process your squads can run.",
+    "name_label": "Name",
+    "name_placeholder": "e.g. PR Review",
+    "description_label": "Description",
+    "description_placeholder": "What is this playbook for?",
+    "cancel": "Cancel",
+    "submit": "Create",
+    "submitting": "Creating…",
+    "toast_created": "Playbook created",
+    "toast_failed": "Failed to create playbook"
   }
 }

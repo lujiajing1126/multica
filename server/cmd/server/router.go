@@ -977,6 +977,27 @@ func NewRouterWithOptions(pool *pgxpool.Pool, hub *realtime.Hub, bus *events.Bus
 				})
 			})
 
+			// Playbooks: workspace-level, reusable ordered-stage definitions
+			// any squad can apply to a parent issue.
+			r.Route("/api/playbooks", func(r chi.Router) {
+				r.Get("/", h.ListPlaybooks)
+				r.Post("/", h.CreatePlaybook)
+				r.Route("/{id}", func(r chi.Router) {
+					r.Get("/", h.GetPlaybook)
+					r.Put("/", h.UpdatePlaybook)
+					r.Delete("/", h.DeletePlaybook)
+					r.Post("/apply", h.ApplyPlaybook)
+					r.Get("/role-coverage", h.GetRoleCoverage)
+					r.Post("/roles", h.AddPlaybookRole)
+					r.Put("/roles/{roleId}", h.UpdatePlaybookRole)
+					r.Delete("/roles/{roleId}", h.DeletePlaybookRole)
+					r.Post("/stages", h.AddPlaybookStage)
+					r.Put("/stages/reorder", h.ReorderStages)
+					r.Put("/stages/{stageId}", h.UpdatePlaybookStage)
+					r.Delete("/stages/{stageId}", h.DeletePlaybookStage)
+				})
+			})
+
 			// Dashboard — workspace-wide token + run-time rollups for the
 			// "/{slug}/dashboard" page. Optional ?project_id filter scopes
 			// the rollup to a single project.
