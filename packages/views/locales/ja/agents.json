@@ -429,6 +429,9 @@
   },
   "transcript": {
     "dialog_title": "エージェント実行トランスクリプト",
+    "tool_result_named": "{{tool}} の結果: ",
+    "tool_result_unnamed": "結果: ",
+    "empty": "(空)",
     "status_running": "実行中",
     "status_completed": "完了",
     "status_failed": "失敗",

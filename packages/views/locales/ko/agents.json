@@ -447,6 +447,9 @@
   },
   "transcript": {
     "dialog_title": "에이전트 실행 트랜스크립트",
+    "tool_result_named": "{{tool}} 결과: ",
+    "tool_result_unnamed": "결과: ",
+    "empty": "(비어 있음)",
     "status_running": "실행 중",
     "status_completed": "완료됨",
     "status_failed": "실패함",

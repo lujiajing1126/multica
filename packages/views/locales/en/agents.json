@@ -447,6 +447,9 @@
   },
   "transcript": {
     "dialog_title": "Agent Execution Transcript",
+    "tool_result_named": "{{tool}} result: ",
+    "tool_result_unnamed": "result: ",
+    "empty": "(empty)",
     "status_running": "Running",
     "status_completed": "Completed",
     "status_failed": "Failed",

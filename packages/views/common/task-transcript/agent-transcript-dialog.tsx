@@ -3,9 +3,6 @@
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import {
   Bot,
-  ChevronRight,
-  Brain,
-  AlertCircle,
   CheckCircle2,
   XCircle,
   X,
@@ -24,7 +21,6 @@ import {
 import { cn } from "@multica/ui/lib/utils";
 import { copyText } from "@multica/ui/lib/clipboard";
 import { Dialog, DialogContent, DialogTitle } from "@multica/ui/components/ui/dialog";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@multica/ui/components/ui/collapsible";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -37,8 +33,9 @@ import { ActorAvatar } from "../actor-avatar";
 import { api } from "@multica/core/api";
 import { useTranscriptViewStore, type TranscriptSortDirection } from "@multica/core/agents/stores";
 import type { AgentTask, Agent, AgentRuntime } from "@multica/core/types/agent";
-import { redactSecrets } from "./redact";
 import type { TimelineItem } from "./build-timeline";
+import { ItemRow } from "./timeline-rows";
+import { Markdown } from "../markdown";
 import { useT } from "../../i18n";
 
 interface AgentTranscriptDialogProps {
@@ -177,6 +174,12 @@ export function AgentTranscriptDialog({
   headerSlot,
 }: AgentTranscriptDialogProps) {
   const { t } = useT("agents");
+  // Tool-result label resolved from the agents namespace and handed to the
+  // shared rows, which stay i18n-free.
+  const formatResultLabel = (tool?: string) =>
+    tool
+      ? t(($) => $.transcript.tool_result_named, { tool })
+      : t(($) => $.transcript.tool_result_unnamed);
   const [selectedSeq, setSelectedSeq] = useState<number | null>(null);
   const [elapsed, setElapsed] = useState("");
   const [copied, setCopied] = useState(false);
@@ -561,17 +564,38 @@ export function AgentTranscriptDialog({
             </div>
           ) : (
             <div className="divide-y">
-              {displayItems.map((item) => (
-                <TranscriptEventRow
-                  key={item.seq}
-                  ref={(el) => {
-                    if (el) eventRefs.current.set(item.seq, el);
-                    else eventRefs.current.delete(item.seq);
-                  }}
-                  item={item}
-                  isSelected={selectedSeq === item.seq}
-                />
-              ))}
+              {displayItems.map((item) => {
+                // tool_result / thinking rows render nothing when their payload
+                // is empty; surface an explicit placeholder so the timeline-bar
+                // segment still has a scroll target and the row isn't a blank gap.
+                const isEmpty =
+                  (item.type === "tool_result" && !item.output) ||
+                  (item.type === "thinking" && !item.content);
+                return (
+                  <div
+                    key={item.seq}
+                    ref={(el) => {
+                      if (el) eventRefs.current.set(item.seq, el);
+                      else eventRefs.current.delete(item.seq);
+                    }}
+                    data-seq={item.seq}
+                    className={cn(
+                      "px-4 py-2 transition-colors",
+                      selectedSeq === item.seq && "bg-accent/50",
+                    )}
+                  >
+                    {item.type === "text" ? (
+                      <div className="text-sm leading-relaxed prose prose-sm dark:prose-invert max-w-none [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+                        <Markdown>{item.content ?? ""}</Markdown>
+                      </div>
+                    ) : isEmpty ? (
+                      <span className="text-xs text-muted-foreground/50">{t(($) => $.transcript.empty)}</span>
+                    ) : (
+                      <ItemRow item={item} formatResultLabel={formatResultLabel} />
+                    )}
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>
@@ -713,149 +737,6 @@ function TimelineBar({
   );
 }
 
-// ─── Transcript event row ───────────────────────────────────────────────────
-
-interface TranscriptEventRowProps {
-  item: TimelineItem;
-  isSelected: boolean;
-}
-
-const TranscriptEventRow = ({
-  ref,
-  item,
-  isSelected,
-}: TranscriptEventRowProps & { ref?: React.Ref<HTMLDivElement> }) => {
-  const [expanded, setExpanded] = useState(false);
-  const color = getEventColor(item);
-  const label = getEventLabel(item);
-  const summary = getEventSummary(item);
-  const date = useMemo(
-    () => (item.created_at ? new Date(item.created_at) : null),
-    [item.created_at],
-  );
-
-  const hasDetail =
-    (item.type === "tool_use" && item.input && Object.keys(item.input).length > 0) ||
-    (item.type === "tool_result" && item.output && item.output.length > 0) ||
-    (item.type === "thinking" && item.content && item.content.length > 0) ||
-    (item.type === "text" && item.content && item.content.length > 0) ||
-    (item.type === "error" && item.content && item.content.length > 0);
-
-  return (
-    <div
-      ref={ref}
-      className={cn(
-        "group transition-colors",
-        isSelected && "bg-accent/50",
-      )}
-    >
-      <Collapsible open={expanded} onOpenChange={setExpanded}>
-        <div className="flex items-start gap-2 px-4 py-2">
-          {/* Type label badge */}
-          <span
-            className={cn(
-              "inline-flex items-center shrink-0 rounded px-1.5 py-0.5 text-[11px] font-medium mt-0.5 min-w-[60px] justify-center",
-              colorClasses[color].label,
-            )}
-          >
-            {item.type === "thinking" && <Brain className="h-3 w-3 mr-1 shrink-0" />}
-            {item.type === "error" && <AlertCircle className="h-3 w-3 mr-1 shrink-0" />}
-            {label}
-          </span>
-
-          {/* Summary */}
-          <CollapsibleTrigger
-            className={cn(
-              "flex-1 text-left text-xs min-w-0 py-0.5 transition-colors",
-              hasDetail ? "cursor-pointer hover:text-foreground" : "cursor-default",
-              item.type === "error" ? "text-destructive" : "text-muted-foreground",
-            )}
-            disabled={!hasDetail}
-          >
-            <div className="flex items-start gap-1.5">
-              {hasDetail && (
-                <ChevronRight
-                  className={cn(
-                    "h-3 w-3 shrink-0 mt-0.5 text-muted-foreground/50 transition-transform",
-                    expanded && "rotate-90",
-                  )}
-                />
-              )}
-              <span className="truncate">{summary || "(empty)"}</span>
-            </div>
-          </CollapsibleTrigger>
-
-          {/* Seq number / index */}
-          <span className="shrink-0 text-[10px] text-muted-foreground/50 tabular-nums mt-1">
-            #{item.seq}
-          </span>
-
-          {/* Timestamp */}
-          {date && (
-            <span className="shrink-0 text-[10px] text-muted-foreground/50 tabular-nums mt-1" title={date.toLocaleString()}>
-              {date.toLocaleTimeString(undefined, {
-                hour: "2-digit",
-                minute: "2-digit",
-                second: "2-digit",
-              })}
-            </span>
-          )}
-        </div>
-
-        {/* Expanded detail */}
-        {hasDetail && (
-          <CollapsibleContent>
-            <div className="px-4 pb-3">
-              <div className="ml-[72px] rounded bg-muted/40 border">
-                <EventDetailContent item={item} />
-              </div>
-            </div>
-          </CollapsibleContent>
-        )}
-      </Collapsible>
-    </div>
-  );
-};
-
-// ─── Event detail content ───────────────────────────────────────────────────
-
-function EventDetailContent({ item }: { item: TimelineItem }) {
-  switch (item.type) {
-    case "tool_use":
-      return (
-        <pre className="max-h-60 overflow-auto p-3 text-[11px] text-muted-foreground whitespace-pre-wrap break-all">
-          {item.input ? redactSecrets(JSON.stringify(item.input, null, 2)) : ""}
-        </pre>
-      );
-    case "tool_result":
-      return (
-        <pre className="max-h-60 overflow-auto p-3 text-[11px] text-muted-foreground whitespace-pre-wrap break-all">
-          {item.output
-            ? item.output.length > 4000
-              ? redactSecrets(item.output.slice(0, 4000)) + "\n... (truncated)"
-              : redactSecrets(item.output)
-            : ""}
-        </pre>
-      );
-    case "thinking":
-      return (
-        <pre className="max-h-60 overflow-auto p-3 text-[11px] text-muted-foreground whitespace-pre-wrap break-words">
-          {item.content ?? ""}
-        </pre>
-      );
-    case "text":
-      return (
-        <pre className="max-h-60 overflow-auto p-3 text-[11px] text-muted-foreground whitespace-pre-wrap break-words">
-          {item.content ?? ""}
-        </pre>
-      );
-    case "error":
-      return (
-        <pre className="max-h-60 overflow-auto p-3 text-[11px] text-destructive whitespace-pre-wrap break-words">
-          {item.content ?? ""}
-        </pre>
-      );
-    default:
-      return null;
-  }
-}
+// Individual timeline rows (tool call / result / thinking / error) live in
+// ./timeline-rows and are shared with the in-app chat. The dialog body maps
+// each displayItem to a row above; text items render as Markdown.
